@@ -56,7 +56,7 @@
     </PackageReference>
     <PackageReference Include="System.Text.Json" Version="11.0.1"/>
     <PackageReference Include="Chickensoft.Introspection" Version="3.0.3"/>
-    <PackageReference Include="Chickensoft.Serialization" Version="3.1.0"/>
+    <PackageReference Include="Chickensoft.Serialization" Version="3.1.1"/>
     <PackageReference Include="Cyotek.CircularBuffer" Version="2.0.0"/>
     <ProjectReference Include="../Chickensoft.LogicBlocks/Chickensoft.LogicBlocks.csproj"/>
   </ItemGroup>
