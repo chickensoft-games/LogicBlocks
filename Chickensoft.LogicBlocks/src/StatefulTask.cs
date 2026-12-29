@@ -1,13 +1,13 @@
 namespace Chickensoft.LogicBlocks;
 
-public readonly struct StatefulTask<TValue>
+public readonly struct StatefulTask
 {
-  public Task<TValue> Task { get; }
+  public Task Task { get; }
   public IStateful Stateful { get; }
 
   private readonly TaskScheduler _scheduler;
 
-  internal StatefulTask(Task<TValue> task, IStateful stateful)
+  internal StatefulTask(Task task, IStateful stateful)
   {
     Task = task;
     Stateful = stateful;
@@ -16,8 +16,8 @@ public readonly struct StatefulTask<TValue>
       : TaskScheduler.Current;
   }
 
-  public StatefulTask<TValue> Input<TInput>(
-    Func<TValue, TInput> toInput
+  public StatefulTask Input<TInput>(
+    Func<TInput> toInput
   ) where TInput : struct
   {
     var stateful = Stateful;
@@ -28,7 +28,7 @@ public readonly struct StatefulTask<TValue>
         {
           if (stateful.Status == LogicBlockStatus.Started)
           {
-            stateful.Input(toInput(t.Result));
+            stateful.Input(toInput());
           }
         },
         CancellationToken.None,
@@ -40,7 +40,7 @@ public readonly struct StatefulTask<TValue>
     return this;
   }
 
-  public StatefulTask<TValue> ErrorInput<TInput>(
+  public StatefulTask ErrorInput<TInput>(
     Func<Exception, TInput> toInput
   ) where TInput : struct
   {
@@ -64,7 +64,7 @@ public readonly struct StatefulTask<TValue>
     return this;
   }
 
-  public StatefulTask<TValue> CanceledInput<TInput>(
+  public StatefulTask CanceledInput<TInput>(
     Func<TInput> toInput
   ) where TInput : struct
   {
