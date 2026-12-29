@@ -194,6 +194,20 @@ public Type On(in Input.Load input)
 }
 ```
 
+For a plain `Task` that produces no value, `Input()` takes no arguments:
+
+```csharp
+public Type On(in Input.Save input)
+{
+  Async(SaveAsync())
+    .Input(() => new Input.Saved())
+    .ErrorInput(ex => new Input.SaveFailed(ex.Message))
+    .CanceledInput(() => new Input.SaveCanceled());
+
+  return ToSelf();
+}
+```
+
 ## 💾 Serialization (AutoBlock)
 
 For logic blocks that need serialization, extend `AutoBlock` instead of `LogicBlock`. `AutoBlock` integrates with [Chickensoft.Introspection] and [Chickensoft.Serialization] to automatically discover and preallocate all concrete states, and to save/load state.
