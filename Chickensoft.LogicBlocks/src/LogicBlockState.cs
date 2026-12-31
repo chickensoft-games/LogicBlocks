@@ -65,6 +65,11 @@ public abstract record LogicBlockState : IStateful
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   protected internal Type ToSelf() => GetType();
 
+  protected internal StatefulTask Async(Task task)
+  {
+    return new StatefulTask(task, InternalState.Context);
+  }
+
   protected internal StatefulTask<TValue> Async<TValue>(Task<TValue> task)
   {
     return new StatefulTask<TValue>(task, InternalState.Context);

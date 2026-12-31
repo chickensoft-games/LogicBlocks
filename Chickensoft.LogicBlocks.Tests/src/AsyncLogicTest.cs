@@ -133,6 +133,46 @@ public class AsyncStateUnitTest
     result.ShouldBe(typeof(AsyncState.Canceled));
     tester.Outputs.ShouldContain(new AsyncState.Output.FetchCanceled());
   }
+
+  [Fact]
+  public void RefreshTransitionsToLoading()
+  {
+    var state = new AsyncState.Idle();
+    var tester = state.Test();
+    var tcs = new TaskCompletionSource<bool>();
+
+    var result = state.On(new AsyncState.Input.Refresh(tcs.Task));
+
+    result.ShouldBe(typeof(AsyncState.Loading));
+    tester.Outputs.ShouldContain(new AsyncState.Output.RefreshStarted());
+  }
+
+  [Fact]
+  public async Task RefreshSuccessDeliversCompleteInput()
+  {
+    var state = new AsyncState.Idle();
+    var tester = state.Test();
+    var tcs = new TaskCompletionSource<bool>();
+
+    state.On(new AsyncState.Input.Refresh(tcs.Task));
+
+    tcs.SetResult(true);
+    await tester.Task;
+
+    tester.Inputs.ShouldContain(new AsyncState.Input.Complete());
+  }
+
+  [Fact]
+  public void LoadingOnCompleteTransitionsToLoaded()
+  {
+    var state = new AsyncState.Loading();
+    var tester = state.Test();
+
+    var result = state.On(new AsyncState.Input.Complete());
+
+    result.ShouldBe(typeof(AsyncState.Loaded));
+    tester.Outputs.ShouldContain(new AsyncState.Output.RefreshCompleted());
+  }
 }
 
 public class AsyncLogicIntegrationTest
@@ -218,5 +258,21 @@ public class AsyncLogicIntegrationTest
 
     logic.State.ShouldBeNull();
     logic.Status.ShouldBe(LogicBlockStatus.Disposed);
+  }
+
+  [Fact]
+  public async Task EndToEndRefreshSuccess()
+  {
+    using var logic = new AsyncLogic();
+    var tcs = new TaskCompletionSource<bool>();
+
+    logic.Start<AsyncState.Idle>();
+    logic.Input(new AsyncState.Input.Refresh(tcs.Task));
+    logic.State.ShouldBeOfType<AsyncState.Loading>();
+
+    tcs.SetResult(true);
+    await logic.Task;
+
+    logic.State.ShouldBeOfType<AsyncState.Loaded>();
   }
 }
